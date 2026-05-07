@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nerve Hub | Biology Revision</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f4f8;
+            color: #1a202c;
+            overflow-x: hidden;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .drop-zone {
+            min-height: 100px;
+            border: 2px dashed #cbd5e0;
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: #f7fafc;
+            padding: 10px;
+            transition: all 0.2s;
+        }
+        .drop-zone.active {
+            border-color: #667eea;
+            background: #ebf4ff;
+        }
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .draggable:active {
+            cursor: grabbing;
+        }
+        .hidden { display: none; }
+        .correct { background-color: #c6f6d5 !important; border-color: #38a169 !important; color: #22543d !important; }
+        .incorrect { background-color: #fed7d7 !important; border-color: #e53e3e !important; color: #742a2a !important; }
+        
+        #message-box {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            transition: all 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #message-box.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Global Message Box -->
+    <div id="message-box" class="bg-indigo-600 text-white px-6 py-3 rounded-full shadow-2xl font-bold"></div>
+
+    <!-- Header -->
+    <header class="max-w-4xl mx-auto mb-8 text-center">
+        <h1 class="text-4xl font-bold text-indigo-700 mb-2">🧠 Nerve Hub</h1>
+        <p class="text-gray-600">Revision for 16-Year-Old Biologists</p>
+        
+        <div class="mt-6 flex justify-center items-center gap-4">
+            <div class="h-2 w-64 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="progressText" class="text-sm font-medium text-gray-500">0% Complete</span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-8">
+
+        <!-- Welcome Section -->
+        <section id="welcome" class="card p-8 text-center">
+            <h2 class="text-2xl font-semibold mb-4">Ready for some Biology Practice? 🚀</h2>
+            <p class="text-gray-600 mb-6 text-lg italic">"The nervous system is the highway of life."</p>
+            <p class="text-gray-600 mb-6">Master neuron structures, impulses, and chemical signaling in 4 self-paced challenges. Let's go!</p>
+            <button onclick="startLesson()" class="gradient-bg text-white px-10 py-4 rounded-full font-bold shadow-lg hover:scale-105 transition-transform">Start Revision</button>
+        </section>
+
+        <!-- Task 1: Matching -->
+        <section id="task1" class="card p-8 hidden">
+            <h3 class="text-xl font-bold text-indigo-600 mb-2">Challenge 1: System Showdown</h3>
+            <p class="text-gray-500 mb-6">Drag the characteristics to the correct control system.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="p-4 border-2 border-blue-200 rounded-2xl bg-blue-50">
+                    <h4 class="font-bold text-blue-700 mb-4 text-center">Nervous Control</h4>
+                    <div id="nervous-zone" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                </div>
+                <div class="p-4 border-2 border-pink-200 rounded-2xl bg-pink-50">
+                    <h4 class="font-bold text-pink-700 mb-4 text-center">Hormonal Control</h4>
+                    <div id="hormonal-zone" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                </div>
+            </div>
+
+            <div id="match-items" class="flex flex-wrap gap-3 justify-center mb-6 p-4 bg-gray-50 rounded-xl">
+                <div id="item1" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="nervous-zone">Very rapid speed</div>
+                <div id="item2" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="hormonal-zone">Travels via blood</div>
+                <div id="item3" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="hormonal-zone">Longer lasting effects</div>
+                <div id="item5" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="nervous-zone">Impulses across synapses</div>
+                <div id="item6" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="hormonal-zone">Relatively slow speed</div>
+                <div id="item7" draggable="true" ondragstart="drag(event)" class="draggable bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm" data-target="nervous-zone">Direct chemical-electrical path</div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="checkTask1()" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors">Check My Matching</button>
+            </div>
+        </section>
+
+        <!-- Task 2: Neuron Anatomy -->
+        <section id="task2" class="card p-8 hidden">
+            <h3 class="text-xl font-bold text-indigo-600 mb-2">Challenge 2: The Anatomy of a Neuron</h3>
+            <p class="text-gray-500 mb-6">Select the correct structure for each job description.</p>
+            
+            <div class="space-y-4">
+                <div class="p-4 border rounded-xl flex flex-col md:flex-row items-center gap-4">
+                    <span class="w-full md:w-1/2 font-medium">1. Receives incoming stimuli from other neurons:</span>
+                    <select id="part1" class="w-full md:w-1/2 p-3 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none">
+                        <option value="">Choose part...</option>
+                        <option value="axon">Axon</option>
+                        <option value="dendrites">Dendrites</option>
+                        <option value="node">Node of Ranvier</option>
+                        <option value="soma">Soma (Cell Body)</option>
+                    </select>
+                </div>
+                <div class="p-4 border rounded-xl flex flex-col md:flex-row items-center gap-4">
+                    <span class="w-full md:w-1/2 font-medium">2. Speeds up conduction via fatty insulation:</span>
+                    <select id="part2" class="w-full md:w-1/2 p-3 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none">
+                        <option value="">Choose part...</option>
+                        <option value="myelin">Myelin Sheath</option>
+                        <option value="synapse">Synapse</option>
+                        <option value="dendrites">Dendrites</option>
+                        <option value="cytoplasm">Cytoplasm</option>
+                    </select>
+                </div>
+                <div class="p-4 border rounded-xl flex flex-col md:flex-row items-center gap-4">
+                    <span class="w-full md:w-1/2 font-medium">3. Small gap where the impulse "jumps":</span>
+                    <select id="part3" class="w-full md:w-1/2 p-3 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none">
+                        <option value="">Choose part...</option>
+                        <option value="hillock">Axon Hillock</option>
+                        <option value="terminal">Synaptic Knob</option>
+                        <option value="node">Node of Ranvier</option>
+                        <option value="nucleus">Nucleus</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="checkTask2()" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors">Verify Anatomy</button>
+            </div>
+        </section>
+
+        <!-- Task 3: The Impulse -->
+        <section id="task3" class="card p-8 hidden">
+            <h3 class="text-xl font-bold text-indigo-600 mb-2">Challenge 3: The Action Potential</h3>
+            <p class="text-gray-500 mb-6">Complete the description of a nerve impulse. Use the Word Bank for help!</p>
+            
+            <div class="bg-indigo-50 p-4 rounded-xl mb-6 text-center">
+                <h4 class="text-indigo-800 font-bold mb-2 text-sm uppercase">Word Bank (with distractors)</h4>
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Sodium (Na+)</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Potassium (K+)</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Depolarization</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Threshold</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Negative</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Positive</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Calcium (Deterrent)</span>
+                    <span class="bg-white px-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-indigo-100">Glucose (Deterrent)</span>
+                </div>
+            </div>
+
+            <div class="leading-loose text-lg text-gray-700 p-6 bg-gray-50 rounded-2xl">
+                At rest, the inside of a neuron is 
+                <input type="text" id="gap1" class="border-b-2 border-indigo-300 w-28 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="...">
+                charged. When a signal hits the 
+                <input type="text" id="gap2" class="border-b-2 border-indigo-300 w-32 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="..."> 
+                potential, 
+                <input type="text" id="gap3" class="border-b-2 border-indigo-300 w-36 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="..."> 
+                channels burst open. This causes 
+                <input type="text" id="gap4" class="border-b-2 border-indigo-300 w-40 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="...">, 
+                where the inside briefly becomes 
+                <input type="text" id="gap5" class="border-b-2 border-indigo-300 w-28 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="...">. 
+                Finally, 
+                <input type="text" id="gap6" class="border-b-2 border-indigo-300 w-36 text-center outline-none focus:border-indigo-600 bg-transparent font-bold text-indigo-700" placeholder="...">
+                ions flow out to reset the system.
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="checkTask3()" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-colors">Check Impulse Logic</button>
+            </div>
+        </section>
+
+        <!-- Task 4: Mastery Quiz -->
+        <section id="task4" class="card p-8 hidden">
+            <h3 class="text-xl font-bold text-indigo-600 mb-2">Challenge 4: Mastery Quiz</h3>
+            <p class="text-gray-500 mb-6">Last step! Prove your knowledge of chemical synapses.</p>
+            
+            <div id="quiz-container" class="space-y-8">
+                <div class="quiz-question" data-answer="a">
+                    <p class="font-semibold mb-3">1. Why was there a delay in Otto Loewi’s frog heart experiment?</p>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button onclick="selectOption(this, 'a')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">A) The chemical had to diffuse through the saline solution.</button>
+                        <button onclick="selectOption(this, 'b')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">B) The electrical impulse was too slow.</button>
+                        <button onclick="selectOption(this, 'c')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">C) The second heart was in a sleep state.</button>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-answer="b">
+                    <p class="font-semibold mb-3">2. How do neonicotinoid insecticides affect an insect's nervous system?</p>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button onclick="selectOption(this, 'a')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">A) They block all electrical impulses from moving.</button>
+                        <button onclick="selectOption(this, 'b')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">B) They mimic acetylcholine, causing fatal over-stimulation.</button>
+                        <button onclick="selectOption(this, 'c')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">C) They prevent the release of calcium ions.</button>
+                    </div>
+                </div>
+
+                <div class="quiz-question" data-answer="c">
+                    <p class="font-semibold mb-3">3. What makes "saltatory conduction" efficient?</p>
+                    <div class="grid grid-cols-1 gap-3">
+                        <button onclick="selectOption(this, 'a')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">A) It uses more energy to stay strong.</button>
+                        <button onclick="selectOption(this, 'b')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">B) It flows through the cytoplasm only.</button>
+                        <button onclick="selectOption(this, 'c')" class="option-btn text-left p-4 border rounded-xl hover:bg-indigo-50 transition-all">C) It's faster and saves energy for ion pumping.</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-10">
+                <button onclick="checkTask4()" class="gradient-bg text-white px-10 py-4 rounded-full font-bold shadow-lg hover:scale-105 transition-transform">Finish Revision</button>
+            </div>
+        </section>
+
+        <!-- Final Results -->
+        <section id="results" class="card p-8 hidden text-center">
+            <h2 class="text-4xl font-bold text-indigo-700 mb-4">Challenge Complete! 🎉</h2>
+            <p class="text-xl text-gray-600 mb-8">Excellent work. You've mastered the fundamentals of the nervous system.</p>
+            <div class="text-8xl mb-8 animate-bounce">🏆</div>
+            <div class="bg-indigo-50 p-6 rounded-2xl inline-block mb-8">
+                <p class="text-indigo-800 font-bold">Revision Score: 100%</p>
+            </div>
+            <div>
+                <button onclick="location.reload()" class="bg-gray-200 text-gray-700 px-8 py-3 rounded-xl font-bold hover:bg-gray-300">Restart Hub</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-4xl mx-auto mt-12 mb-8 text-center text-gray-400 text-sm">
+        Biology Revision Hub | Specialized for English-learning Students | Biozone Summary
+    </footer>
+
+    <script>
+        let currentTaskNum = 0;
+        const totalTasks = 4;
+        let selectedAnswers = [null, null, null];
+
+        function showMessage(text, isError = false) {
+            const box = document.getElementById('message-box');
+            box.innerText = text;
+            box.className = `bg-${isError ? 'red' : 'green'}-600 text-white px-6 py-3 rounded-full shadow-2xl font-bold show`;
+            setTimeout(() => box.classList.remove('show'), 2500);
+        }
+
+        function updateProgress() {
+            const percentage = (currentTaskNum / totalTasks) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').innerText = Math.round(percentage) + '% Complete';
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startLesson() {
+            currentTaskNum = 1;
+            updateProgress();
+            showSection('task1');
+        }
+
+        // --- Task 1 Logic ---
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const targetZone = ev.target.closest('.drop-zone');
+            if (targetZone) targetZone.appendChild(draggedElement);
+        }
+
+        function checkTask1() {
+            const items = document.querySelectorAll('.draggable');
+            let correctCount = 0;
+            items.forEach(item => {
+                const parent = item.parentElement;
+                if (parent.id === item.dataset.target) {
+                    item.classList.add('correct');
+                    item.classList.remove('incorrect');
+                    correctCount++;
+                } else if (parent.id !== 'match-items') {
+                    item.classList.add('incorrect');
+                    item.classList.remove('correct');
+                }
+            });
+
+            if (correctCount === 6) {
+                showMessage("Perfect matching! Systems understood.");
+                setTimeout(() => {
+                    currentTaskNum = 2;
+                    updateProgress();
+                    showSection('task2');
+                }, 1500);
+            } else {
+                showMessage("Check your placement again!", true);
+            }
+        }
+
+        // --- Task 2 Logic ---
+        function checkTask2() {
+            const score = [
+                document.getElementById('part1').value === 'dendrites',
+                document.getElementById('part2').value === 'myelin',
+                document.getElementById('part3').value === 'node'
+            ];
+
+            score.forEach((correct, i) => {
+                const el = document.getElementById('part' + (i + 1));
+                el.classList.toggle('correct', correct);
+                el.classList.toggle('incorrect', !correct);
+            });
+
+            if (score.every(s => s)) {
+                showMessage("Anatomy skills confirmed!");
+                setTimeout(() => {
+                    currentTaskNum = 3;
+                    updateProgress();
+                    showSection('task3');
+                }, 1500);
+            } else {
+                showMessage("Some parts are misplaced.", true);
+            }
+        }
+
+        // --- Task 3 Logic ---
+        function checkTask3() {
+            const keys = ["negative", "threshold", "sodium", "depolarization", "positive", "potassium"];
+            let score = 0;
+            for (let i = 1; i <= 6; i++) {
+                const el = document.getElementById('gap' + i);
+                const val = el.value.toLowerCase().trim();
+                const isCorrect = val.includes(keys[i-1]);
+                el.classList.toggle('correct', isCorrect);
+                el.classList.toggle('incorrect', !isCorrect);
+                if (isCorrect) score++;
+            }
+
+            if (score === 6) {
+                showMessage("Action Potential expert!");
+                setTimeout(() => {
+                    currentTaskNum = 4;
+                    updateProgress();
+                    showSection('task4');
+                }, 1500);
+            } else {
+                showMessage("Think about the ion flow direction.", true);
+            }
+        }
+
+        // --- Task 4 Logic ---
+        function selectOption(btn, val) {
+            const questionDiv = btn.closest('.quiz-question');
+            const questionIdx = Array.from(document.querySelectorAll('.quiz-question')).indexOf(questionDiv);
+            
+            // Clear previous selections in this question
+            questionDiv.querySelectorAll('.option-btn').forEach(b => b.classList.remove('border-indigo-600', 'bg-indigo-100', 'ring-2', 'ring-indigo-300'));
+            
+            // Highlight current
+            btn.classList.add('border-indigo-600', 'bg-indigo-100', 'ring-2', 'ring-indigo-300');
+            selectedAnswers[questionIdx] = val;
+        }
+
+        function checkTask4() {
+            const questions = document.querySelectorAll('.quiz-question');
+            let totalCorrect = 0;
+
+            questions.forEach((q, i) => {
+                const correctVal = q.dataset.answer;
+                const buttons = q.querySelectorAll('.option-btn');
+                
+                buttons.forEach(btn => {
+                    const btnVal = btn.innerText.charAt(0).toLowerCase();
+                    if (selectedAnswers[i] === btnVal) {
+                        if (btnVal === correctVal) {
+                            btn.classList.add('correct');
+                            totalCorrect++;
+                        } else {
+                            btn.classList.add('incorrect');
+                        }
+                    }
+                });
+            });
+
+            if (selectedAnswers.includes(null)) {
+                showMessage("Please answer all questions first!", true);
+                return;
+            }
+
+            if (totalCorrect === 3) {
+                showMessage("Revision Complete! Excellent results.");
+                setTimeout(() => {
+                    currentTaskNum = 4;
+                    updateProgress();
+                    showSection('results');
+                    document.getElementById('progressBar').style.width = '100%';
+                    document.getElementById('progressText').innerText = '100% Complete';
+                }, 1500);
+            } else {
+                showMessage("Check the marked questions and try again.", true);
+            }
+        }
+    </script>
+</body>
+</html>
